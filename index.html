@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name ="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Analysis & Evaluation of Risk Of Bias In Cognitive Studies (AEROBICS)</title>
+
+    <!--to export PNGs-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+
+    <style>
+        /*GENERAL*/
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #222;
+            line-height: 1.5;
+        }
+        /*HLINE*/
+        hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 8px 0;
+        }
+
+        /*HEADER*/
+        header{
+            background-color: #9b0014;
+            color: white;
+            padding: 24px 32px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.6em;
+        }
+
+        header p{
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        /* VERSION TAG*/
+        .version-tag{
+            font-size: 0.5em;
+            font-weight: normal;
+            background-color: rgba(255, 255,255, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            vertical-align: middle;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            font-size: 0.85em;
+            color: #555;
+            padding: 12px 0 24px 0;
+        }
+
+        /*SECTIONS*/
+        section {
+            background-color: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #9b0014;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 8px;
+        }
+
+        /*DOMAINS*/
+        .domain{
+            margin-bottom: 32px;
+        }
+
+        .domain h3{
+            background-color: #9b0014;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        /*ITEMS*/
+        .item{
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .item-question{
+            font-weight: bold;
+            margin-top: 0;
+        }
+
+        /*RATING OPTIONS*/
+        .rating-options{
+            display: flex;
+            gap: 16px;
+            margin: 10px 0;
+        }
+
+        .rating-options label{
+            cursor: pointer
+        }
+
+        /*GUIDELINES*/
+        details{
+            margin-top: 20px;
+            color: #555;
+            line-height: 1.6;
+            text-align: justify;
+            padding-left: 10px;
+            padding-right:10px;
+        }
+
+        summary{
+            cursor: pointer;
+            color: #9b0014;
+            font-weight: bold;
+        }
+
+        summary:hover{
+            text-decoration: underline;
+        }
+
+        /*INPUT*/
+        input[type="text"]{
+         padding: 8px 12px;
+         border: 1px solid #ccc;
+         border-radius: 4px;
+         font-size: 1em;
+         width: 100%;
+         max-width: 300px;
+         margin-top: 6px;   
+        }
+
+        /*SCORING TABLE*/
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding:10px 14px;
+            border-bottom: 1px solid #b0b0b0;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            color: #9b0014;
+        }
+
+        tfoot td {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+
+        /*BUTTONS*/
+        button {
+            padding: 10px 20px;
+            margin-right: 12px;
+            margin-top: 16px;
+            background-color: #9b0014;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #68000d;
+        }
+
+        /* CSV UPLOAD BUTTON */
+        #generate-from-csv-btn {
+            margin-top: 24px;
+        }
+
+        /*TRAFFIC LIGHT PLOT*/
+        .circle{
+            width:28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .circle.low{background-color: #3bb143;}
+        .circle.medium{background-color: #ffde21;}
+        .circle.high{background-color: #d30000;}
+        .circle.na{background-color: #9e9e9e;}
+
+        #traffic-light-table td{
+            text-align: center;
+        }
+
+        #traffic-light-table td:first-child{
+            text-align:left;
+        }
+
+        #traffic-light-table th {
+            text-align: center;
+        }
+
+        #traffic-light-table th:first-child {
+            text-align: left;
+        }
+
+        #plot-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0;
+            font-size: 0.9em;
+        }
+        /* COLORBLIND FRIENDLY PALETTE */
+        .colorblind .circle.low{background-color:#0072B2;}
+        .colorblind .circle.medium{background-color: #E69F00;}
+        .colorblind .circle.high{background-color: #D55E00;}
+
+        /* COLORBLIND TOGGLE */
+        #colorblind-toggle {
+        margin-right: 8px;
+        cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+<!--HEADER-->
+<header>
+    <h1>Analysis & Evaluation of Risk Of Bias In Cognitive Studies (AEROBICS)</h1>
+    <p>Welcome to the AEROBICS webpage! 
+        <br> You can use this rating system to evaluate risk of bias in studies to be included in a systematic review and/or meta-analysis of cognitive studies.
+    <br> <br><span style="font-size: 0.8em; font-style: italic">For information on the background and development of this rating system, you can read the following paper: INSERT DOI</span>
+</p>
+</header>
+
+<!--STUDY INFO-->
+<section id="study-info">
+    <h2>Study Information</h2>
+    <p>Insert the label for the study currently under evaluation.</p>
+    <label for="study-id">Study ID/name:</label>
+    <input type="text" id="study-id" placeholder="e.g. Smith et al., 2020">
+
+</section>
+
+<!--EVALUATION -->
+<section id="evaluation">
+    <!--SAMPLE-->
+    <div class="domain" id="sample">
+        <h3>Sample</h3>
+        <p style="text-align: justify; padding-left: 7px; padding-right: 7px"><i> The items included in the following section investigate the characteristics of the sample and if/how they are reported, as these may introduce a potential risk of bias into the study.</i></p>
+        
+        <!--ITEM 1-->
+        <div class="item" id="item-1">
+            <p class="item-question"> 1. The sample size has been justified (e.g., with an a priori power analysis; Bayesian estimation; based on previous literature).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-1" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-1" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-1" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. The assigned score should reflect whether the authors provided a clear and appropriate justification for the sample size, and whether the sample is sufficient to yield reliable effects or associations being studied. The justification should also be evaluated for its rigor and relevance to the study design and expected effect sizes. Lack of a sample size justification raises the possibility that the study is statistically underpowered, potentially leading to unreliable results. </p>
+                    <p> Assign a <b>High RoB </b>score if no justification for the sample size is provided.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the sample size is justified based on general conventions in the field (e.g., typical group sizes or common practices), but no statistical justification (e.g., power analysis or estimation-based method) is provided. Conventions may be adequate but are often not tailored to the study’s specific hypotheses or expected effect sizes.</p>
+                    <p> Assign a <b>Low RoB </b>score if the sample size is justified through a rigorous statistical method (e.g., an a priori power analysis, a Bayesian estimation). If no a priori justification for sample size is provided, but the power achieved by the sample is calculated a posteriori (e.g., by running a sensitivity analysis), a RoB score of Low should also be assigned.</p>
+                
+            </details>
+        </div>
+
+        <!--ITEM 2-->
+        <div class="item" id="item-2">
+            <p class="item-question"> 2. The sample is representative of the population of interest and described (e.g., demographic information) in the manuscript.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-2" value="high">High Risk of Bias </label>
+                <label><input type="radio" name="item-2" value="medium">Medium Risk of Bias </label>
+                <label><input type="radio" name="item-2" value="low">Low Risk of Bias </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. Each study should be evaluated based on how precisely the sample is described in the manuscript, with the level of required detail depending on the population of interest and the specific field of research. For example, studies investigating cognitive processes in healthy populations should include a complete description of demographic information (e.g., age, education, sex). In clinical populations, additional details, such as the criteria used for diagnosis or a clinical description of the patients, should be provided (if relevant to the research question). The information needed may vary depending on the topic of the meta-analysis and/or systematic review and should be carefully evaluated by those conducting the assessment of risk of bias. If any measurement tools (for any psychological domain; e.g., cognition, emotion, motivation) are used to characterize the sample, or to verify the presence of specific conditions (e.g., sample stratification according to the level of depression), they should be properly referenced to allow independent assessment of their statistical properties. The sampling methods and how they are described by the authors should also be considered when this item is scored. For example, probability sampling provides a more representative sample than snowball or convenience sampling. The necessary rigorousness of sampling methods should be evaluated based on the specific population of interest. Inadequate sampling methods may result in a sample not truly representative of the population of interest. For example, recruiting only university students in a study on IQ may yield a not diverse enough sample concerning the level of education, with possible repercussions on study results.</p>
+                    <p> Assign a <b>High RoB </b>score if key information about the sampling process that is relevant to the aim of the meta-analysis/systematic review is missing, or if the sampling procedure is not rigorous without justification.</p>
+                    <p> Assign a <b>Medium RoB </b>score if sampling is restricted (e.g., sample of only university students), but this limitation is acknowledged and justified, or heterogeneity is acceptable for the systematic review/meta-analysis.</p>
+                    <p> Assign a <b>Low RoB </b>score if all information relevant to the aim of the meta-analysis/systematic review is provided, and the sampling strategy is appropriate and likely to yield a sample comparable to the target population.</p>
+            </details>
+        </div>
+
+        <!--ITEM 3-->
+        <div class="item" id="item-3">
+            <p class="item-question"> 3. <u>For studies requiring a control group</u>, the authors specify whether a control group is included, whether participants were randomly assigned to groups (if applicable), and whether and how the control group was matched to the experimental group on relevant characteristics.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-3" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-3" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-3" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-3" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies that require a control group (e.g., using a between-subjects design). If the study being evaluated does not require a control group (e.g., uses a within-subject design), please score this item as <b>N/A</b>. Scores should be assigned according to the level of detail provided in the manuscript. The degree of precision required should be assessed in relation to the aims of the meta-analysis and/or systematic review. For example, if the meta-analysis and/or systematic review focuses on a specific cognitive process in a clinical population, it is crucial to determine whether the control group was drawn from the general population or from the same/another clinical population. The same consideration applies to whether randomization was used in assigning participants to the experimental or control group. Moreover, the adequacy of the matching between the experimental and control groups should be considered. For example, a control group of healthy young adults for a study on patients with neurodegenerative conditions may be inadequate (unless otherwise justified). If any measurement tools (for the assessment of any psychological domain) are used to distinguish the control and the experimental group, they should be adequately described and referenced and their statistical properties should be independently checked.</p>
+                    <p> Assign a <b>High RoB </b>score if key information relevant to the aim of the meta-analysis/systematic review is missing or if the control group is inadequately matched to the experimental group.</p>
+                    <p> Assign a <b>Medium RoB </b>score if information relevant to the aim of the meta-analysis/systematic review is mostly provided, but some marginal specifics (e.g., randomization process, group differences) are missing, or if the control group is adequately matched to the experimental group only on some aspects relevant to the meta-analysis/systematic review.</p>
+                    <p> Assign a <b>Low RoB </b>score if all information relevant to the aim of the meta-analysis/systematic review is provided and the control group is adequately matched to the experimental group on all aspects relevant to the meta-analysis/systematic review.</p>
+            </details>
+        </div>
+
+        <!--ITEM 4-->
+        <div class="item" id="item-4">
+            <p class="item-question"> 4. The inclusion/exclusion criteria are reported in the manuscript and were established before data analysis.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-4" value="high">High Risk of Bias </label>
+                <label><input type="radio" name="item-4" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-4" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. The assigned score should be based on when the inclusion/exclusion criteria were established and how they are reported in the manuscript. In the context of this item, the term <i>inclusion/exclusion criteria</i> refers only to criteria for the inclusion/exclusion of participants, not for the exclusion of trials (which are addressed later in the checklist). </p>
+                    <p> Assign a <b>High RoB </b>score if inclusion/exclusion criteria are reported but not justified (if not standard; e.g., absence of neurological and/or psychiatric disorders) or if the authors do not specify how they were assessed.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the inclusion/exclusion criteria are clearly described, with methods of assessment provided and the criteria justified in the manuscript.</p>
+                    <p> Assign a <b>Low RoB </b>score if the inclusion/exclusion criteria were pre-registered and no deviation from the preregistration was made.</p>
+            </details>
+        </div>
+
+        <!--ITEM 5-->
+        <div class="item" id="item-5">
+            <p class="item-question"> 5. The number of excluded participants, the reasons for exclusion, and the final number of included participants are reported in the manuscript.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-5" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-5" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-5" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. This item specifically addresses exclusions that occur before formal data analyses (e.g., participants excluded from fMRI analysis due to excessive head movement). All changes to the number of participants included in the analyses should be justified, and the reasons for these changes (e.g., hardware malfunctions) should be explicitly reported.</p>
+                    <p> Assign a <b>High RoB </b>score if no exclusions are reported, but the number of participants changes throughout the analyses (e.g., different sample sizes reported in tables and/or images).</p>
+                    <p> Assign a <b>Medium RoB </b>score if the number of exclusions and the final sample size are reported, but exclusions are not fully justified (e.g., participants excluded without a clear explanation).</p>
+                    <p> Assign a <b>Low RoB </b>score if the authors report the number of tested participants and the total number of exclusions, and provide clear reasons for all exclusions. References to previous studies that applied the same exclusion criteria may be considered a sufficient justification (only if independently checked).</p>
+            </details>
+        </div>
+
+    </div>
+
+    <!--COGNTIVE TASK/S AND COGNITIVE ASSESSMENT TEST/S-->
+    <div class="domain" id="cog">
+        <h3>Cognitive Task/s and Cognitive Assessment Test/s</h3>
+        <p style="text-align: justify; padding-left: 7px; padding-right: 7px"><i> The items included in the following section investigate the characteristics of the measurements used to assess the cognitive process/es of interest and whether they introduce a potential risk of bias in the study results. <u>The evaluation should focus solely on the outcomes of interest for the meta-analysis and/or systematic review</u>. Typically, cognitive studies measure cognition using either cognitive tasks or cognitive assessment tests; for the purposes of this checklist, these two methods are defined as follows:
+            <ul class="dashed">
+                <li><b>Cognitive task</b>: any non-standardized measurement designed to engage and assess a specific cognitive function. An individual’s performance on such tasks is evaluated without reference to normative data or comparison to a broader population. Some examples include the Stroop task, the Posner paradigm, the Navon task, and the Simon task. </li>
+                <li><b>Cognitive assessment test</b>: any standardized measurement designed to measure a specific cognitive function by comparing an individual's performance against normative data from a reference population. To qualify as a cognitive assessment test, a tool must be administered strictly according to its published protocol. Any deviations from these standards reclassifies the measure as a cognitive task.</li>
+            </ul></i></p>
+            <p style="text-align: justify; padding-left: 7px; padding-right: 7px"><i>Notably, some classical cognitive tasks (e.g., the Stroop task) have been standardized to be used as cognitive assessment tests. Raters should infer the function of the measure from the context: if the performance is compared to normative data, it should be considered a cognitive assessment test; otherwise, it is a cognitive task. While in practice a tool can serve either purpose, according to this checklist it must be categorized as either one or the other within a single study. However, if a study uses more than one measure and they include cognitive tasks and cognitive assessment tests, each of them should be evaluated separately.</i></p>
+        
+        
+        <!--ITEM 6-->
+        <div class="item" id="item-6">
+            <p class="item-question"> 6. <u>If the study employs a cognitive task</u>, the task is adequate to investigate the cognitive process/es of interest (e.g., procedure, measured variable/s).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-6" value="high">High Risk of Bias </label>
+                <label><input type="radio" name="item-6" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-6" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-6" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing a cognitive task. If the study being evaluated does not use a cognitive task (but a cognitive assessment test instead), please score this item as <b>N/A</b>. Scores should be based on an evaluation of the experimental procedure and paradigm, with particular attention to the main dependent variables. The assessment of adequacy involves two key aspects: </p>
+                <p>(1) Determine whether the cognitive task is appropriate for investigating the cognitive process/es of interest. To do so, it may be useful to examine how the authors justify their choice of task, and prior literature investigating the cognitive process/es of interest, especially for novel tasks.</p>
+                <p>(2) Evaluate the individual components of the cognitive task (e.g., stimuli, number of trials, balancing of conditions) to ensure it can reliably measure the cognitive process/es of interest. </p>
+                <p>For example, if a task requiring blinding is appropriate for measuring a specific cognitive process, but the authors fail to mention any blinding procedures, the experimental procedure cannot be considered adequate, even if the task itself is suitable for the cognitive process of interest.</p>
+                    <p> Assign a <b>High RoB </b>score if serious procedural errors prevent accurate measurement.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the cognitive task is generally adequate but includes minor methodological limitations or shortcomings that could impact the reliability of the results. Some non-exhaustive examples of minor limitations may include changes in the experimental setting or the equipment used for the study.</p>
+                    <p> Assign a <b>Low RoB </b>score if the cognitive task is well-suited to measuring the cognitive process/es of interest and is implemented in a methodologically rigorous manner.</p>
+            </details>
+        </div>
+
+        <!--ITEM 7-->
+        <div class="item" id="item-7">
+            <p class="item-question"> 7. <u>If the study employs a cognitive task</u>, all experimental and control conditions are well described and methods to reduce biases linked to the experimental context (e.g., counterbalancing/randomization) are employed (if necessary).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-7" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-7" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-7" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-7" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing a cognitive task. If the study being evaluated does not use a cognitive task (but a cognitive assessment test instead), please score this item as <b>N/A</b>. The assigned score should be based on how thoroughly the authors describe all conditions (both experimental and control) relevant to the aim/s of meta-analysis/systematic review. The level of detail required should align with the aims of the meta-analysis and/or systematic review. A detailed description is crucial for assessing whether the contrasts tested appropriately investigate the cognitive process/es of interest. For example, if the control condition is too general, it may allow other cognitive processes to influence the effects observed. Similarly, methods to reduce order effects (e.g., counterbalancing and randomization) help ensure that the data obtained from a specific task are not biased by contextual factors such as presentation order, fatigue, or carryover effects.</p>
+                    <p> Assign a <b>High RoB </b>score if the authors fail to describe all experimental and control conditions and methods to reduce biases linked to the experimental context (if applicable), or if one or both conditions are unsuitable for measuring the cognitive process/es of interest.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the experimental and control conditions, as well as methods to reduce biases linked to the experimental context (if applicable), are partially described.</p>
+                    <p> Assign a <b>Low RoB </b>score if the experimental and control conditions, as well as methods to reduce biases linked to the experimental context (if applicable), are described in detail. </p>
+            </details>
+        </div>
+
+        <!--ITEM 8-->
+        <div class="item" id="item-8">
+            <p class="item-question"> 8. <u>If the study employs a cognitive task</u>, all details of the experimental procedure (e.g., number of blocks, number and length of breaks, total duration) and of the experimental task (e.g., number of trials, number of stimuli per block, trial timeline, trial order) are well described.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-8" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-8" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-8" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-8" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing a cognitive task. If the study being evaluated does not use a cognitive task (but a cognitive assessment test instead), please score this item as <b>N/A</b>. Each study should be evaluated based on how well both the experimental procedure and the experimental paradigm are described and, consequently, how intelligible they are. The task description should provide enough details to assess the adequacy of the experimental procedure and task. However, if the paradigm employed is well-established in the literature or has been described and used in a previous study, its description by citing previous literature may be considered sufficient (upon verification). These aspects should be evaluated based on the aims of the meta-analysis and/or systematic review. For example, if the research question focuses on the temporal dynamics of the cognitive process of interest, then details about the trial timeline are critical; if the goal is only to determine the presence or absence of a certain type of stimulus, that same information may be less critical and considered marginal.</p>
+                    <p> Assign a <b>High RoB </b>score if either the experimental procedure or the cognitive task is poorly described (i.e., missing pieces of information critical to establish relevance to the aim/s of the meta-analysis/systematic review).</p>
+                    <p> Assign a <b>Medium RoB </b>score if the description of either the experimental procedure or the cognitive task is missing non-critical pieces of information (i.e., marginal pieces of information with low relevance to the aim/s of the meta-analysis/systematic review).</p>
+                    <p> Assign a <b>Low RoB </b>score if both the experimental procedure and the cognitive task are described with sufficient detail (i.e., all information relevant to the aim/s of the meta-analysis/systematic review is provided).</p>
+            </details>
+        </div>
+
+        <!--ITEM 9-->
+        <div class="item" id="item-9">
+            <p class="item-question"> 9. <u>If the study employs a cognitive task</u>, the response of interest is comprehensively characterized, particularly regarding the type of recorded dependent variables (e.g., RTs, errors, accuracy) and the response mode and/or effector (e.g., verbal, left/right hand) used.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-9" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-9" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-9" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-9" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing a cognitive task. If the study being evaluated does not use a cognitive task (but a cognitive assessment test instead), please score this item as <b>N/A</b>. Scores should be based on how comprehensively the response of interest is characterized. Only the responses of interest for the meta-analysis/systematic review should be evaluated. Please note that some dependent variables might not require an explicit response from the participant (e.g., measurements of physiological arousal in response to a specific class of stimuli). In such cases, the absence of a response mode and/or effector should not be considered a risk of bias. Raters should focus on whether the use of a specific response effector (e.g., fine motor movements in patients with Parkinson’s disease) or some response features affects the task’s ability to measure the cognitive process/es of interest. Similarly, researchers may derive data relevant to a cognitive construct using an experimental task that was not specifically designed to measure that construct, which may result in suboptimal or indirect assessment (e.g., inferring inhibitory control from a simple reaction time task that lacks a true inhibition component). In case of multiple responses of interest gathered from the same paper, the assigned score should reflect the worst rating obtained by any of the responses of interest from that paper. In line with current efforts to guarantee transparency and reproducibility, for this item to be scored as “Low” a preregistration is required (please refer to the paper presenting AEROBICS for the rationale behind this choice).</p>
+                    <p> Assign a <b>High RoB </b>score if the response of interest is poorly characterized (e.g., recorded variables are mentioned but not adequately described, or the response effector is unclear and cannot be inferred).</p>
+                    <p> Assign a <b>Medium RoB </b>score if the response of interest is sufficiently characterized (e.g., the response effector is described, or all recorded variables are presented).</p>
+                    <p> Assign a <b>Low RoB </b>score if variables were recorded with no deviations from the pre-registered procedure.</p>
+            </details>
+        </div>
+
+        <!--ITEM 10-->
+        <div class="item" id="item-10">
+            <p class="item-question"> 10. <u>If the study employs a cognitive task</u>, a detailed description of how participants were instructed (e.g., orally, with a written form) and whether they were given rewards or feedback throughout the task is provided, such that the procedure could be easily replicated.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-10" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-10" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-10" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-10" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing a cognitive task. If the study being evaluated does not use a cognitive task (but a cognitive assessment test instead), please score this item as <b>N/A</b>. The assigned score should be based on how thoroughly the instructions and the presence of rewards (i.e., benefits/gains within the task) and/or feedback are described. The degree of detail required should be determined based on the aims of the meta-analysis and/or systematic review. Both the method of delivering instructions and the use of rewards/feedback should be reported, as they can influence performance on the task. Inclusion of actual instructions in any form (e.g., in quotes in the paper, as part of Supplementary Materials, in an OSF repository) can also be considered a proper description. The lack of a detailed description could make replicating the study with different instructions or rewards/feedback difficult. If practice blocks are included, they might also be considered part of the instructions, especially if participants are required to meet a performance threshold before proceeding to the experimental blocks.</p>
+                    <p> Assign a <b>High RoB </b>score if the authors do not specify how instructions were delivered or do not disclose the presence/absence of rewards and feedback.</p>
+                    <p> Assign a <b>Medium RoB </b>score if either the instructions or the rewards/feedback are described in sufficient detail, but the other is not, or if both are only partially described.</p>
+                    <p> Assign a <b>Low RoB </b>score if both how instructions were delivered and whether rewards and/or feedback were provided are described with sufficient detail.</p>
+            </details>
+        </div>
+
+        <!--ITEM 11-->
+        <div class="item" id="item-11">
+            <p class="item-question"> 11. <u>If the study uses at least a cognitive assessment test</u>, the administering procedure is described, and the test has satisfactory psychometric properties (reliability, validity, and appropriate normative data).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-11" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-11" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-11" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-11" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing at least a cognitive assessment test. If the study being evaluated does not use any cognitive assessment tests (but a cognitive task instead), please score this item as <b>N/A</b>. For any evaluation tool to reliably measure a specific construct, it should at least be validated and have available normative data appropriate for the population of interest. When considering the appropriateness of tests with normative data, language and culture should be taken into consideration as well (i.e., are there normative data for the translation of that specific test? Has the translation been independently validated?). Tests should be properly cited to allow independent assessment of their psychometric properties, norms, and relevance to the study. Finally, the authors should specify the order and the setting in which cognitive assessment tests are administered (i.e., the experimental procedure) so that their suitability for measuring the cognitive process/es of interest can be assessed. </p>
+                    <p> Assign a <b>High RoB </b>score if the tools used to assess the cognitive process/es of interest are not validated or do not have appropriate normative data available, or if the experimental procedure is not described.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the tools are validated and/or have appropriate normative data available but are not properly cited, or if the experimental procedure is poorly described.</p>
+                    <p> Assign a <b>Low RoB </b>score if the tools are validated, have appropriate normative data, and all relevant references to assess their psychometric properties are provided, and if the experimental procedure is described in full.</p>
+            </details>
+        </div>
+
+        <!--ITEM 12-->
+        <div class="item" id="item-12">
+            <p class="item-question"> 12. <u>If the study uses at least a cognitive assessment test</u>, the tool employed to assess the cognitive process/es of interest is used according to the manual.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-12" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-12" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-12" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies only to studies employing at least a cognitive assessment test. If the study being evaluated does not use any cognitive assessment tests (but a cognitive task instead), please score this item as <b>N/A</b>. Variations from the standard application of a test might include applying it to a different population than intended (e.g., using the Mini Mental State Examination to screen general cognitive function in healthy individuals, although it was designed to assess cognitive impairment), altering the instructions given to the participant, or changing the scoring. As noted in the introduction to the current domain, any changes made to a cognitive assessment test turn it into a cognitive task, since the obtained data can no longer be compared to appropriate normative data.</p>
+                    <p> Assign a <b>High RoB </b>score if any deviations from the standard protocol of the cognitive assessment tool are made but standard norms are nonetheless applied.</p>
+                    <p> Assign a <b>Low RoB </b>score if no deviations from the standard protocol are made.</p>
+            </details>
+        </div>
+
+    </div>
+
+    <!--DATA HANDLING, STATISTICAL ANALYSES, AND TRANSPARENCY-->
+    <div class="domain" id="data">
+        <h3>Data Handling, Statistical Analyses, and Transparency</h3>
+        <p style="text-align: justify; padding-left: 7px; padding-right: 7px"><i>The items included in the following section evaluate the procedures used to handle and analyze the data. Imprecise data handling and analysis, as well as unjustified modifications to the dataset (e.g., trial exclusions), may introduce bias into the study. The evaluation should focus solely on the outcomes relevant to the meta-analysis and/or systematic review. The final item specifically investigates how potential conflicts of interest may introduce a risk of bias into the study.</i></p>
+        
+        <!--ITEM 13-->
+        <div class="item" id="item-13">
+            <p class="item-question"> 13. The statistical methods used in the study are well described and adequate to the cognitive process/es investigated.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-13" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-13" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-13" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. Each study should be evaluated considering both how precisely the statistical methods used are described and whether they are appropriate for testing the authors’ hypotheses. These two aspects should not be evaluated separately, as they interact to determine the study's risk of bias. Well-established/classical methods (e.g., null hypothesis testing) may require less precise descriptions due to widespread knowledge about them.</p>
+                    <p> Assign a <b>High RoB </b>score if the description of statistical methods is so vague that replication or evaluation is impossible (e.g., “standard ANOVA was run”), or if there is a clear mismatch between the chosen method and the type of data/hypotheses.</p>
+                    <p> Assign a <b>Medium RoB </b>score if core analytic details are provided, yet a better-suited or more powerful method is well-established in the literature (e.g., repeated-measures ANOVA where a mixed model is standard).</p>
+                    <p> Assign a <b>Low RoB </b>score if the statistical methods are described in full (e.g., tests/models, software and version, key options) and suit the data structure and the hypotheses (e.g., mixed-effects for clustered data, logistic for binary outcomes). Any departures from standard approaches are explicitly justified, with relevant assumption checks or diagnostics reported when needed.</p>
+            </details>
+        </div>
+
+        <!--ITEM 14-->
+        <div class="item" id="item-14">
+            <p class="item-question"> 14. Any procedure for data cleaning, outlier elimination, trial exclusion, and handling of missing data applied in the manuscript is well described.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-14" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-14" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-14" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-14" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. Scores should be assigned based on which procedures described in the item are relevant and necessary for the data analyzed in the manuscript being evaluated. Raters should assess whether the necessary procedures were properly applied and described in the manuscript. At times, these procedures may be employed without proper justification, raising concerns about misconduct. In cognitive science, particular attention should be on clarifying whether trials with wrong behavioural responses are analyzed. If none of the procedures outlined in the item were applicable or necessary, please score as <b>N/A</b>. In case of multiple procedures listed in the item being necessary, the assigned score should reflect the <u>worst</u> rating obtained by any of them. In line with current efforts to guarantee transparency and reproducibility, for this item to be scored as “Low” a preregistration is required (please refer to the paper presenting AEROBICS for the rationale behind this choice).</p>
+                    <p> Assign a <b>High RoB </b>score if the necessary procedures were applied but poorly described, or if some of the procedures were applied without clear justification.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the necessary procedures were applied and comprehensively described.</p>
+                    <p> Assign a <b>Low RoB </b>score if only pre-registered procedures were applied to the data.</p>
+            </details>
+        </div>
+
+        <!--ITEM 15-->
+        <div class="item" id="item-15">
+            <p class="item-question"> 15. <u>In case of multiple comparisons</u>, they have been explicitly declared and/or corrected/taken into account with appropriate methods (e.g., Bonferroni, False Discovery Rate).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-15" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-15" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-15" value="low">Low Risk of Bias</label>
+                <label><input type="radio" name="item-15" value="n/a">N/A </label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study requiring corrections for multiple comparisons. If the statistical methods used in the manuscript being evaluated do not involve multiple comparisons, please score this item as <b>N/A</b>. Correcting for multiple comparisons is a key procedure to avoid the inflation of false positives and statistical artifacts. In some cases, corrections may not be applied if thoroughly justified by authors in a pre-registration (i.e., before analysing the data).</p>
+                    <p> Assign a <b>High RoB </b>score if corrections for multiple comparisons were required but not applied to results relevant to the aim of the meta-analysis/systematic review (e.g. multiple exploratory post-hoc contrasts without any correction).</p>
+                    <p> Assign a <b>Medium RoB </b>score if corrections were applied using a non-ideal method or only partially taken into account (e.g., multiple post-hoc contrasts using FDR correction are more appropriate when there is dependence between tests). A <b>Medium RoB</b> score should also be assigned if some details of the adjustment procedure are not clear (e.g., it is unclear which and how many results were included and adjusted).</p>
+                    <p> Assign a <b>Low RoB </b>score if an appropriate and robust correction method was applied to all results relevant to the aim of the meta-analysis/systematic review, or if non-correction is disclosed and motivated (also in a pre-registration).</p>
+            </details>
+        </div>
+
+        <!--ITEM 16-->
+        <div class="item" id="item-16">
+            <p class="item-question"> 16. All relevant values for the statistical tests employed are exactly reported (e.g., in case of a t-test, main statistic, degrees of freedom, effect sizes, confidence intervals, p-values; not just p < 0.05).</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-16" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-16" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-16" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. The score should be based on the degree of precision with which the authors report their analysis results. Rounded values in the main body are acceptable if the exact values are reported elsewhere in the manuscript (e.g., in a table or figure). Please note that customary rounding of small values (e.g., p < 0.001) should not be penalized. Numerical values should always be reported following guidelines for academic writing (which may differ depending on the journal).</p>
+                    <p> Assign a <b>High RoB </b>score if most results relevant to the study’s hypotheses are not reported with exact values.</p>
+                    <p> Assign a <b>Medium RoB </b>score if most, but not all, relevant results to the study’s hypotheses are reported with exact values.</p>
+                    <p> Assign a <b>Low RoB </b>score if all results relevant to the study’s hypotheses are reported with exact values.</p>
+            </details>
+        </div>
+
+        <!--ITEM 17-->
+        <div class="item" id="item-17">
+            <p class="item-question"> 17. The presence of any conflict of interest that might influence data collection, data analysis, the reporting of results, and their interpretation is disclosed.</p>
+            <div class="rating-options">
+                <label><input type="radio" name="item-17" value="high">High Risk of Bias</label>
+                <label><input type="radio" name="item-17" value="medium">Medium Risk of Bias</label>
+                <label><input type="radio" name="item-17" value="low">Low Risk of Bias</label>
+            </div> 
+
+            <details>
+                <summary>Show guidelines for the item</summary>
+                <p> This item applies to any cognitive study. Conflicts of interest may increase the risk of bias by influencing authors to select data or manipulate results. While most journals now require authors to disclose potential conflicts of interest, older studies included in a meta-analysis and/or systematic review may predate this practice. In such cases, this item should still be scored as described below.</p>
+                    <p> Assign a <b>High RoB </b>score if the authors explicitly disclose the presence of conflicts of interest but do not specify how they were handled, or if the authors do not include an explicit disclosure of conflicts of interest.</p>
+                    <p> Assign a <b>Medium RoB </b>score if the authors explicitly disclose both the presence of conflicts of interest and the steps taken to mitigate their potential influence.</p>
+                    <p> Assign a <b>Low RoB </b>score if the authors explicitly disclose the absence of any relevant conflict of interest.</p>
+            </details>
+        </div>
+
+    </div>    
+
+</section>
+
+<!--SCORING-->
+<section id="scoring">
+    <h2>Scoring</h2>
+    <p>Scores will appear here once all items have been rated.</p>
+
+    <table id="scoring-table">
+        <thead>
+            <tr>
+                <th>Domain</th>
+                <th>Score</th>
+                <th>Judgment</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Sample</td>
+                <td id="score-sample"></td>
+                <td id="judgment-sample"></td>
+            </tr>
+            <tr>
+                <td>Cognitive Task/s and Cognitive Assessment Test/s</td>
+                <td id="score-cog"></td>
+                <td id="judgment-cog"></td>
+            </tr>
+            <tr>
+                <td>Data Handling, Statistical Analyses, and Transparency</td>
+                <td id="score-data"></td>
+                <td id="judgment-data"></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td>Overall Judgment</td>
+                <td colspan="2", id="judgment-overall"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <button id="calculate-btn">Calculate scores</button>
+    <button id="add-to-session-btn">Add to session</button>
+
+</section>
+
+
+<!--SESSION-->
+<section id="session">
+    <h2>Session summary</h2>
+    <p id="session-counter">No papers have been evaluated yet.</p>
+    <p><em>Taking a break? Export your results first — refreshing the page will clear your session.</em></p>
+    <button id="export-all-btn">Export all results</button>
+</section>
+
+<!--TRAFFIC LIGHT PLOT-->
+<section id="traffic-light">
+    <h2>Traffic light plot</h2>
+    <p><em>This plot is inspired by those created using the robvis package in R (McGuinness &amp; Higgins, 2021; <a href="https://doi.org/10.1002/jrsm.1411">https://doi.org/10.1002/jrsm.1411</a> <a href="https://doi.org/10.32614/CRAN.package.robvis">https://doi.org/10.32614/CRAN.package.robvis</a>).</em></p>
+
+    <label>
+        <input type="checkbox" id="colorblind-toggle">
+        Colorblind-friendly palette
+    </label>
+
+    <br>
+
+    <button id="generate-plot-btn">Generate plot from session</button>
+
+    <div id="plot-container" style="display:none; margin-top:20px;">
+        <table id="traffic-light-table">
+            <thead>
+                <tr>
+                    <th>Study</th>
+                    <th>Sample</th>
+                    <th>Cognitive Measures</th>
+                    <th>Data &amp; Stats </th>
+                    <th>Overall</th>
+                </tr>
+            </thead>
+            <tbody id="traffic-light-body"></tbody>
+        </table>
+        <div id="plot-legend">
+            <span class="circle low"></span> Low Risk of Bias &nbsp;
+            <span class="circle medium"></span> Medium Risk of Bias &nbsp;
+            <span class="circle high"></span> High Risk of Bias &nbsp;
+        </div>
+        <button id="export-png-btn">Export as PNG</button>
+    </div>
+
+    <hr style="margin: 24px 0;">
+
+    <h3>Generate plot from CSV</h3>
+    <p>Upload a previously exported AEROBICS results file to generate the plot again.</p>
+    <input type="file" id="csv-upload" accept=".csv">
+    <br>    
+    <button id="generate-from-csv-btn">Generate plot from CSV</button>
+
+</section>
+
+<!--FOOTER-->
+<footer>
+  <p>AEROBICS v1.0; citation: paper under review</p> 
+    <p><a href="https://github.com/aerobics-rob/aerobics-ratingsystem">Repository and previous versions</a></p>
+</footer>
+
+<!--this script regulates the calculations happening in the scoring and session = makes the page ***alive***-->
+<script>
+
+//ADD VERSION NUMBER
+const tool_version = "v1.0";
+
+// SCORING MAP
+const scoreMap = {"low": 1, "medium": 2, "high":3, "n/a":0}
+
+// DOMAIN STRUCTURE
+const domains=[
+    {
+        name:"sample",
+        items:["item-1", "item-2", "item-3", "item-4", "item-5"],
+        scoreId: "score-sample",
+        judgmentId:"judgment-sample"
+    },
+    {
+        name:"cog",
+        items:["item-6", "item-7", "item-8", "item-9", "item-10", "item-11", "item-12"],
+        scoreId: "score-cog",
+        judgmentId:"judgment-cog"
+    },
+        {
+        name:"data",
+        items:["item-13", "item-14", "item-15", "item-16", "item-17"],
+        scoreId: "score-data",
+        judgmentId:"judgment-data"
+    }
+];
+
+// ALL ITEM IDS (for form reset)
+const allItems=["item-1", "item-2", "item-3", "item-4", "item-5","item-6", "item-7", "item-8", "item-9", "item-10", "item-11", "item-12","item-13", "item-14", "item-15", "item-16", "item-17"];
+
+//SESSION STORAGE
+let session =[];
+
+//JUDGMENT THRESHOLDS
+function getJudgment(normalizedScore){
+    if(normalizedScore<=0.34) return "Low RoB risk";
+    if (normalizedScore<=0.67) return "Medium RoB risk";
+    return "High RoB risk";
+}
+
+//CALCULATE SCORES
+function calculateScores(){
+    let overallJudgments = [];
+    let results={};
+
+    domains.forEach(domain=> {
+        let sum = 0;
+        let ratedItems = 0;
+
+        domain.items.forEach(itemId =>{
+            const selected = document.querySelector(`input[name="${itemId}"]:checked`);
+            if (selected) {
+                sum += scoreMap[selected.value];
+                if (selected.value!=="n/a") ratedItems++;
+            }
+        });
+
+        const maxScore= ratedItems*3;
+        const normalized = maxScore>0?(3*sum-maxScore)/(2*maxScore):null;
+        const judgment = normalized===null?"N/A": getJudgment(normalized);
+
+        document.getElementById(domain.scoreId).textContent= normalized === null?"N/A":normalized.toFixed(2);
+        document.getElementById(domain.judgmentId).textContent=judgment;
+
+        overallJudgments.push(judgment);
+
+        // store domain results for session
+        results[domain.name]={
+            score: normalized === null ? "N/A": normalized.toFixed(2),
+            judgment: judgment
+        };
+    });
+
+    let overall="Low RoB risk";
+    if (overallJudgments.includes("High RoB risk")) overall = "High RoB risk";
+    else if (overallJudgments.includes("Medium RoB risk")) overall = "Medium RoB risk";
+
+    document.getElementById("judgment-overall").textContent= overall;
+
+    //store overall for session
+    results.overall=overall;
+
+    return results;
+}
+
+// RESET FORM
+function resetForm(){
+    document.getElementById("study-id").value="";
+    allItems.forEach(itemId=>{
+        document.querySelectorAll(`input[name="${itemId}"]`).forEach(radio=>{
+            radio.checked= false;
+        });
+    });
+    domains.forEach(domain=>{
+        document.getElementById(domain.scoreId).textContent="";
+        document.getElementById(domain.judgmentId).textContent="";
+    });
+    
+    document.getElementById("judgment-overall").textContent="";
+}
+
+//ADD TO SESSION
+function addToSession(){
+    const studyId= document.getElementById("study-id").value.trim();
+
+    if (!studyId){
+        alert("Please enter a Study ID before adding the evaluation to the session.");
+        return;
+    }
+
+    const confirmed = confirm("Add this evaluation to the session and clear the form for the next paper?");
+    if (!confirmed) return;
+
+    const results = calculateScores();
+
+    //collect raw item ratings
+    let itemRatings={};
+    allItems.forEach(itemId=>{
+        const selected = document.querySelector(`input[name="${itemId}"]:checked`);
+        itemRatings[itemId] = selected?selected.value:"not rated";
+    });
+
+    session.push({
+        studyId: studyId,
+        items: itemRatings,
+        scores: results
+    });
+
+    //update counter
+    const count=session.length;
+    document.getElementById("session-counter").textContent=`${count} paper${count===1?"":"s"} evaluated in this session.`;
+
+    resetForm();
+}
+
+//EXPORT ALL AS CSV
+function exportAll(){
+    if (session.length===0){
+        alert ("No papers added to the session yet");
+        return;
+    }
+
+    //build header row
+    const itemHeaders = allItems.join(",");
+    const header=`study-ID,${itemHeaders},score-sample,judgment-sample,score-cog,judgment-cog,score-data,judgment-data,judgment-overall`;
+    
+    //build data rows
+    const rows= session.map(entry => {
+        const itemValues = allItems.map(id=>entry.items[id]);
+        const itemString=itemValues.join(",");
+        return[
+            `"${entry.studyId}"`,
+            itemString,
+            entry.scores.sample.score,
+            entry.scores.sample.judgment,
+            entry.scores.cog.score,
+            entry.scores.cog.judgment,
+            entry.scores.data.score,
+            entry.scores.data.judgment,
+            entry.scores.overall
+        ].join(",");
+    });
+
+    const csv=[header, ...rows].join("\n");
+
+    //trigger download
+    const blob = new Blob([csv], {type:"text/csv"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href=url;
+    a.download=`AEROBICS_${tool_version}_results.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+//GET CIRCLE CLASS FROM JUDGMENT STRING
+function getCircleClass(judgment){
+    if(judgment === "Low RoB risk") return "low";
+    if(judgment==="Medium RoB risk") return "medium";
+    if(judgment==="High RoB risk") return "high";
+    return "na";
+}
+
+//BUILD PLOT FROM DATA ARRAY
+function buildPlot (plotData){
+    const tbody=document.getElementById("traffic-light-body");
+    tbody.innerHTML="";
+
+    plotData.forEach(entry=>{
+        const row=document.createElement("tr");
+
+        const studyCell = document.createElement("td");
+        studyCell.textContent=entry.studyId;
+        row.appendChild(studyCell);
+
+
+    ["sample", "cog", "data","overall"].forEach(key=>{
+        const td=document.createElement("td");
+        const circle = document.createElement("span");
+        circle.classList.add("circle");
+        circle.classList.add(getCircleClass(entry[key]));
+        td.appendChild(circle);
+        row.appendChild(td);
+    });
+
+    tbody.appendChild(row);
+    });
+    
+    document.getElementById("plot-container").style.display="block";
+}
+
+//GENERATE PLOT FROM SESSION
+function generatePlotFromSession(){
+    if(session.length===0){
+        alert("No papers added to the session yet");
+        return;
+    }
+    
+    const data = session.map(entry => ({
+        studyId: entry.studyId,
+        sample: entry.scores.sample.judgment,
+        cog:entry.scores.cog.judgment,
+        data:entry.scores.data.judgment,
+        overall:entry.scores.overall
+    }));
+
+    buildPlot(data);
+}
+
+//GENERATE PLOT FROM CSV
+function generatePlotFromCSV(){
+    const plotContainer=document.getElementById("plot-container");
+    if (plotContainer.style.display==="block") {
+        const confirmed = confirm("This will replace the current plot. Are you sure?");
+        if(!confirmed) return;
+    }
+
+    const file=document.getElementById("csv-upload").files[0];
+    if(!file){
+        alert("Please select a CSV file first.");
+        return
+    }
+
+    const reader= new FileReader();
+    reader.onload = function(e){
+        const lines = e.target.result.trim().replace(/\r/g, "").split("\n");
+        const headers = lines[0].split(",");
+        const studyIdx = headers.indexOf("study-ID");
+        const sampleIdx = headers.indexOf("judgment-sample");
+        const cogIdx = headers.indexOf("judgment-cog");
+        const dataIdx = headers.indexOf("judgment-data");
+        const overallIdx = headers.indexOf("judgment-overall");
+
+        if ([studyIdx,sampleIdx,cogIdx,dataIdx,overallIdx].includes(-1)){
+            alert("The uploaded file does not appear to be a valid AEROBICS results file.");
+            return;
+        }
+
+        const data = lines.slice(1).map(line => {
+            const cols = line.match(/(".*?"|[^,]+)(?=,|$)/g).map(c => c.replace(/^"|"$/g, ""));
+            return{
+                studyId: cols[studyIdx],
+                sample: cols[sampleIdx],
+                cog: cols[cogIdx],
+                data: cols[dataIdx],
+                overall: cols[overallIdx]
+            };
+        });
+
+        buildPlot(data);
+    };
+
+    reader.readAsText(file);
+}
+
+//EXPORT PLOT AS PNG
+function exportPNG(){
+    const table=document.getElementById("traffic-light-table");
+    html2canvas(table).then(canvas=>{
+        const a= document.createElement("a");
+        a.download="AEROBICS_traffic_light.png";
+        a.href=canvas.toDataURL("image/png");
+        a.click();
+    });
+}
+
+//ATTACH BUTTONS
+document.getElementById("calculate-btn").addEventListener("click", calculateScores);
+document.getElementById("add-to-session-btn").addEventListener("click", addToSession);
+document.getElementById("export-all-btn").addEventListener("click",exportAll);
+document.getElementById("generate-plot-btn").addEventListener("click", generatePlotFromSession);
+document.getElementById("generate-from-csv-btn").addEventListener("click",generatePlotFromCSV);
+document.getElementById("export-png-btn").addEventListener("click", exportPNG);
+document.getElementById("colorblind-toggle").addEventListener("change", function() {
+    const container=document.getElementById("plot-container");
+    if (this.checked) {
+        container.classList.add("colorblind");
+    } else {
+        container.classList.remove("colorblind")
+    }
+})
+
+</script>
+    
+</body>
+</html>
